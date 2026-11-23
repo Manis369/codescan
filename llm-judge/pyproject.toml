@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "codescan-llm-judge"
+version = "0.1.0"
+description = "Independent, multi-vendor (Claude + DeepSeek) LLM-as-judge validation of CodeScan findings -- see ../docs/ARCHITECTURE.md §3."
+requires-python = ">=3.12"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "anthropic>=0.80.0",
+    "openai>=1.55.0",
+    "tenacity>=8.2",
+    "python-dotenv>=1.0",
+    "jsonschema>=4.18",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-asyncio", "pytest-cov"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["llm_judge*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+asyncio_mode = "auto"
+
+[tool.coverage.run]
+branch = true
+source = ["llm_judge"]
+relative_files = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+exclude_lines = [
+    "pragma: no cover",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]

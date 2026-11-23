@@ -1,0 +1,66 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.pyc
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Distribution / packaging
+.Python
+build/
+dist/
+var/
+wheels/
+*.egg-info/
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# OS
+.DS_Store
+*.swp
+*.swo
+
+# Claude Code
+.claude/
+
+# CodeScan working directory and scan output
+.codescan/
+*_CODESCAN_RESULTS_*/
+
+# Notebooks scratch
+.ipynb_checkpoints/
+
+# Harness runtime artifacts (generated locally, never committed)
+benchmark_repos/
+benchmark_results/
+finding_history.json
+repos_being_scanned/
+clones/
+
+# Agent runtime artifacts
+verify_runs/
+config.toml
+
+# codescan-fix runtime/work dirs (generated locally, never committed)
+work/
+.codescan-fix/
+.installed-from
+.installed-source
+
+# Stray dir from a mis-quoted URL (e.g. a test writing "https://..." as a path)
+https:/
+

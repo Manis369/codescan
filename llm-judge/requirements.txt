@@ -1,0 +1,16 @@
+# --- Core dependencies ---
+# Mirrors [project.dependencies] in pyproject.toml. Either install method
+# works: `pip install -r requirements.txt` (this file) or
+# `pip install -e .` (editable, via pyproject.toml) -- use requirements.txt
+# if your environment doesn't do editable installs, or you just want a
+# plain `pip install -r` workflow like the rest of your toolchain.
+anthropic>=0.80.0
+openai>=1.55.0
+tenacity>=8.2
+python-dotenv>=1.0
+jsonschema>=4.18
+
+# --- Testing (optional) ---
+pytest>=8.0
+pytest-asyncio>=0.24
+pytest-cov>=5.0

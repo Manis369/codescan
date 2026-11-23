@@ -1,0 +1,29 @@
+# --- Core dependencies ---
+# Mirrors [project.dependencies] in pyproject.toml. Either install method
+# works: `pip install -r requirements.txt` (this file) or
+# `pip install -e .` (editable, via pyproject.toml) -- use requirements.txt
+# if your environment doesn't do editable installs, or you just want a
+# plain `pip install -r` workflow like the rest of your toolchain.
+claude-agent-sdk
+httpx
+jsonschema>=4.18
+tenacity
+certifi
+python-dotenv>=1.0
+
+# --- Testing (optional) ---
+pytest
+pytest-cov
+pytest-asyncio
+syrupy
+respx
+hypothesis
+anyio
+
+# --- Optional fork-addition components (installed separately, not required
+# for codescan-agent's own tests to pass) ---
+# Static-analysis pre-scan (see ../static-scan/README.md):
+#   pip install -e ../static-scan
+# Cross-vendor (Claude + DeepSeek) post-scan validation (see
+# ../llm-judge/README.md):
+#   pip install -e ../llm-judge

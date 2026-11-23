@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:codescan:schema:llm_judge_verdicts",
+  "title": "CodeScan llm-judge verdicts",
+  "description": "Output contract for the llm-judge component (see ../docs/ARCHITECTURE.md §3): independent, optionally cross-vendor re-review of /scan's own findings, written to <results_dir>/llm_judge_verdicts.json. Distinct from and never merged into scan_manifest.json or /scan's own report -- a consumer reads this file specifically to get the judge's opinion, separate from the original finding.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "scan_id", "providers_used", "verdicts"],
+  "properties": {
+    "schema_version": {
+      "description": "Constant for this schema file; consumers fail-closed if it differs.",
+      "const": "1"
+    },
+    "scan_id": {
+      "description": "The scan_manifest.json scan_id this judge pass reviewed.",
+      "type": "string"
+    },
+    "judged_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "providers_used": {
+      "description": "LLM providers configured for this judge run, in priority order.",
+      "type": "array",
+      "items": { "type": "string", "enum": ["anthropic", "deepseek", "openai"] }
+    },
+    "verdicts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/verdict" }
+    }
+  },
+  "$defs": {
+    "verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vuln_id", "verdict", "rationale", "adjusted_severity", "judge_provider"],
+      "properties": {
+        "vuln_id": {
+          "description": "The VULN-NNN id from scan_manifest.json this verdict corresponds to.",
+          "type": "string"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": ["CONFIRMED", "REJECTED", "NEEDS_REVIEW"]
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "adjusted_severity": {
+          "type": "string",
+          "enum": ["Critical", "High", "Medium", "Low"]
+        },
+        "judge_provider": {
+          "description": "Which provider actually produced this verdict (may differ from providers_used[0] if that provider failed and the router fell back). Null when every provider failed and NEEDS_REVIEW was assigned defensively.",
+          "type": ["string", "null"],
+          "enum": ["anthropic", "deepseek", "openai", null]
+        }
+      }
+    }
+  }
+}

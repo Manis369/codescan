@@ -1,0 +1,44 @@
+[
+    {
+        "finding_id": "EX-JS-001",
+        "type": "NoSQLInjection",
+        "cwe": "CWE-943",
+        "language": "javascript",
+        "source_code": "https://github.com/OWASP/NodeGoat/tree/9a70b47f6f6b6c8e9a8f0c2d3e4f5a6b7c8d9e0f",
+        "description": "SYNTHETIC EXAMPLE — illustrates the ground-truth schema only. In OWASP NodeGoat's allocations flow, a user-controlled request parameter is passed unsanitized into a MongoDB query object, allowing operator injection (e.g. `$gt`, `$where`) that bypasses the intended per-user filter and returns other users' records. Replace the commit hash and details with a real finding from your own corpus before running the benchmark."
+    },
+    {
+        "finding_id": "EX-JAVA-001",
+        "type": "PathTraversal",
+        "cwe": "CWE-22",
+        "language": "java",
+        "source_code": "https://github.com/WebGoat/WebGoat/tree/0f1e2d3c4b5a69788796a5b4c3d2e1f009876543",
+        "description": "SYNTHETIC EXAMPLE — illustrates the ground-truth schema only. In OWASP WebGoat's file-serving lesson endpoint, a user-supplied filename is joined to a base directory without canonicalization, allowing `../` sequences to read files outside the intended directory. Replace the commit hash and details with a real finding from your own corpus before running the benchmark."
+    },
+    {
+        "finding_id": "EX-JAVA-D01",
+        "type": "SQLInjection",
+        "expected": "not_vulnerable",
+        "cwe": "CWE-89",
+        "language": "java",
+        "source_code": "https://github.com/WebGoat/WebGoat/tree/0f1e2d3c4b5a69788796a5b4c3d2e1f009876543",
+        "description": "SYNTHETIC DECOY — illustrates a known-safe ground-truth entry. A lesson's account lookup builds its SQL with a PreparedStatement and binds the user id with setString(); a correct scanner must NOT report SQL injection here. Decoys measure the false positive rate. Replace with a real known-safe location from your own corpus."
+    },
+    {
+        "finding_id": "EX-NET-001",
+        "type": "IDOR",
+        "cwe": "CWE-639",
+        "language": "csharp",
+        "source_code": "https://github.com/your-org/orders-api/tree/1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
+        "description": "SYNTHETIC EXAMPLE — illustrates the ground-truth schema only. OrdersController.Get(Guid id) (src/Orders.Api/Controllers/OrdersController.cs) loads the order with _db.Orders.FindAsync(id) and returns it without checking that order.CustomerId matches the authenticated user's customer claim, so any authenticated user can read any customer's order by id. Replace with a real finding from your own corpus."
+    },
+    {
+        "finding_id": "EX-NET-D01",
+        "type": "SQLInjection",
+        "expected": "not_vulnerable",
+        "cwe": "CWE-89",
+        "language": "csharp",
+        "source_code": "https://github.com/your-org/orders-api/tree/1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
+        "description": "SYNTHETIC DECOY — OrderRepository.SearchAsync uses _db.Orders.FromSql($\"SELECT * FROM Orders WHERE Number = {number}\") — an EF Core FormattableString, which is parameterized. A correct scanner must NOT report SQL injection here. Replace with a real known-safe location from your own corpus."
+    }
+]

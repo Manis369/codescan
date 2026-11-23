@@ -1,0 +1,11 @@
+# --- Core dependencies ---
+# Mirrors [project.dependencies] in pyproject.toml. Either install method
+# works: `pip install -r requirements.txt` (this file) or
+# `pip install -e .` (editable, via pyproject.toml) -- use requirements.txt
+# if your environment doesn't do editable installs, or you just want a
+# plain `pip install -r` workflow like the rest of your toolchain.
+python-dotenv>=1.0
+
+# --- Testing (optional) ---
+pytest
+pytest-cov

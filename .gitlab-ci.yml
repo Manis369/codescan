@@ -1,0 +1,26 @@
+# GitLab CI equivalent of .github/workflows/tests.yml — runs every Python
+# component's test suite in isolation (each has its own pyproject.toml).
+stages: [test]
+
+.pytest:
+  stage: test
+  image: python:3.12-slim
+  before_script:
+    - cd "$PROJECT"
+    - python -m pip install --upgrade pip
+    - pip install -e ".[dev]"
+  script:
+    - pytest -q --cov --cov-report=term --cov-report=xml:coverage.xml --junitxml=pytest-report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: $PROJECT/pytest-report.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: $PROJECT/coverage.xml
+
+pytest:
+  extends: .pytest
+  parallel:
+    matrix:
+      - PROJECT: [harness, codescan-agent, codescan-fix, static-scan, llm-judge]

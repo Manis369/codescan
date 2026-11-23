@@ -1,0 +1,20 @@
+# --- Core dependencies ---
+# Mirrors [project.dependencies] in pyproject.toml. Either install method
+# works: `pip install -r requirements.txt` (this file) or
+# `pip install -e .` (editable, via pyproject.toml) -- use requirements.txt
+# if your environment doesn't do editable installs, or you just want a
+# plain `pip install -r` workflow like the rest of your toolchain.
+jsonschema>=4.18
+
+# --- Testing (optional) ---
+pytest
+pytest-cov
+
+# --- External scanner binaries (not pip packages; install separately) ---
+# semgrep    -- `pip install semgrep`, or see https://semgrep.dev/docs/getting-started/
+# bandit     -- `pip install bandit`
+# gitleaks   -- https://github.com/gitleaks/gitleaks#installing (Go binary, not pip)
+# pip-audit  -- `pip install pip-audit` (Python dependency-CVE audit)
+# npm audit  -- ships with npm itself (Node dependency-CVE audit)
+# Each is invoked as a subprocess if present on PATH; a missing tool is
+# skipped and logged, not a hard failure.
