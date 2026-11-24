@@ -1,5 +1,21 @@
 # Changelog
 
+## v5.2 — consistency, calibration, component-aware SAFE verdicts
+
+- **Third-party defenses need component evidence**: a SAFE verdict that relies
+  on a library (encoder, sanitizer, parser, deserializer, template engine,
+  auth/crypto) must cite name@version and SCA status; an advisory reopens it,
+  missing SCA data makes it `SAFE-CONDITIONAL` (reported in a new
+  "Conditional SAFE verdicts" section and `conditional_safe` in
+  `findings.json`). Phase 1 Step 5 flags security-critical components and
+  end-of-life runtimes; language packs list the common libraries per stack.
+- **Phase 2b §12 final calibration pass**: severity floors applied literally
+  after all eliminations/reopenings; explicit VULN-vs-Code-Quality rule
+  (attacker-triggerable error/exception disclosure in production is a VULN).
+- **Phase 4 consistency check**: severity breakdown and VULN ID sets in the
+  README must match `findings.json` (script included); the scan must not
+  finish with a mismatch.
+
 ## v5.1 — false-negative controls (generalized from benchmark misses)
 
 - **SAFE evidence standard** (`phase2_shared.md`): a SAFE verdict must cite

@@ -239,6 +239,13 @@ attacker-controlled. `request.getRequestURL()`/`Host` header used for links
 - **Components:** `pom.xml`/Gradle versions, `src/main/resources/static/**`
   and `webjars` → Phase 1 Step 5 inventory (SCA: osv-scanner / OWASP
   Dependency-Check; retire.js for client libraries).
+- **Security-critical libraries** (record name@version for any SAFE verdict
+  that relies on them): encoders/sanitizers — OWASP Java Encoder, OWASP Java
+  HTML Sanitizer, jsoup `Safelist`, AntiSamy, ESAPI; parsers/serializers —
+  Jackson, XStream, SnakeYAML, Xerces/JAXB implementations; auth/crypto —
+  Spring Security, jjwt, java-jwt, Nimbus JOSE, BouncyCastle; logging —
+  Log4j 2. The JDK version is a component too (end-of-life JDKs no longer
+  receive security fixes).
 - **Security logging:** SLF4J calls (or their absence) in authentication
   failure handlers, `AccessDeniedHandler`, admin endpoints and payment flows.
 

@@ -75,6 +75,9 @@ Login/OTP routes without `express-rate-limit`/`rate-limiter-flexible`/
 cookies, `localStorage` values echoed to the server, `jwt.decode` results,
 or hidden fields driving role/price/user decisions → candidate. Vendored
 libraries in `public/**/lib` or bundled `*.min.js` → Phase 1 Step 5.
+Security-critical libraries (cite name@version for SAFE verdicts relying on
+them): DOMPurify, sanitize-html, xss, jQuery (`.html()`), Handlebars/EJS/Pug,
+jsonwebtoken/jose, node-serialize, js-yaml, xml2js/libxmljs.
 
 ## 6. Defaults / FP traps
 React/Vue/Angular/Svelte text interpolation escapes HTML; Angular sanitizes

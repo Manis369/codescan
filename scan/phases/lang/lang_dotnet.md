@@ -249,6 +249,16 @@ Credit **only** code you can cite:
   `*.min.js` in `wwwroot/js`, `PackageReference`/`packages.config` versions
   → Phase 1 Step 5 inventory (SCA: osv-scanner / `dotnet list package
   --vulnerable`; retire.js for client libraries).
+- **Security-critical libraries** (record name@version for any SAFE verdict
+  that relies on them): encoders/sanitizers — `System.Text.Encodings.Web`
+  (ships with the runtime), `HtmlSanitizer`, the legacy `AntiXssLibrary` /
+  `Microsoft.Security.Application`, `HtmlAgilityPack`-based cleaners, custom
+  wrappers around them; parsers/serializers — `Newtonsoft.Json`,
+  `YamlDotNet`, `System.Xml`; auth/crypto —
+  `System.IdentityModel.Tokens.Jwt`, `Microsoft.IdentityModel.*`,
+  `BouncyCastle`. The runtime itself (`<TargetFramework>`) is a component:
+  `netcoreapp2.x/3.x`, `net5.0`, `net7.0` and .NET Framework < 4.6.2 no
+  longer receive security fixes.
 - **Security logging:** `ILogger` calls (or their absence) in login failure,
   `AuthorizationHandler` failure, `[Authorize(Roles="Admin")]` actions and
   money-moving actions.

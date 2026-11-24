@@ -277,14 +277,23 @@ original agent's reasoning:
    property) is rendered, queried, parsed or trusted. Any raw path → REOPEN.
 3. **Framework defaults:** confirm the default is in effect in this codebase
    (version, config flags, raw/unsafe API variants) — language pack §6.
-4. **Attack-class coverage:** does the cited defense stop *every* attack in
+4. **Third-party defenses:** when the defense is a library (encoder,
+   sanitizer, parser, deserializer, template engine, auth/crypto library),
+   confirm its name and resolved version (manifest, lockfile, vendored file
+   banner) and look it up in `${CODESCAN_DIR}/static_findings.json` if
+   present. An advisory affecting that attack class → REOPEN. No SCA data →
+   verdict `SAFE-CONDITIONAL (component@version unverified)`; it is listed in
+   the report and the A06 coverage row cannot be `CHECKED-CLEAN`. Do not
+   recall CVEs from memory to decide either way.
+5. **Attack-class coverage:** does the cited defense stop *every* attack in
    the class (e.g. for deserialization: type control AND trusting the
    deserialized values; for auth: verification AND brute-force resistance)?
    Partial coverage → REOPEN for the uncovered attack.
 
 A REOPENED input becomes a candidate and goes through §1–§9 like any other.
 Add the audit to the verification table with verdict `SAFE-CONFIRMED (proof
-file:line)` or `REOPENED → VULN-NNN / ELIMINATED (reason)`. Every SAFE verdict
+file:line)`, `SAFE-CONDITIONAL (component@version unverified)`, or
+`REOPENED → VULN-NNN / ELIMINATED (reason)`. Every SAFE verdict
 on an injection, XSS or deserialization sink must appear in this audit — an
 unaudited SAFE on those families is a verification failure.
 

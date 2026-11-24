@@ -68,7 +68,9 @@ slowapi or a lockout counter → CWE-307 candidate. Signed cookies
 (`django.core.signing`, `itsdangerous`) protect client state; plain cookies,
 hidden fields, `pickle`/`jsonpickle`/`yaml` round-trips or unverified JWTs
 driving role/price/user decisions → candidate. Vendored JS under
-`static/**/vendor` → Phase 1 Step 5.
+`static/**/vendor` → Phase 1 Step 5. Security-critical libraries (cite
+name@version for SAFE verdicts relying on them): MarkupSafe/Jinja2, bleach
+(deprecated), nh3, lxml/defusedxml, PyYAML, PyJWT/authlib, cryptography.
 
 ## 6. Defaults / FP traps
 Django templates & Jinja2 in Flask autoescape HTML; Django ORM/QuerySet API

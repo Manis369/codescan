@@ -104,6 +104,12 @@ components that look outdated but were not checked by an SCA tool (say
 "version not verified against an advisory database — run static-scan"). Never
 attach a CVE id that did not come from a tool or a cited advisory.
 
+**Include a "Conditional SAFE verdicts" section** listing every
+`SAFE-CONDITIONAL` verdict from Phase 2b §10: the input, the third-party
+component the safety depends on (name@version, location), and the action
+("run static-scan / SCA to confirm"). These are the places where the scan's
+"safe" conclusion is only as good as an unverified dependency.
+
 **Include a "Security logging & monitoring" section** (OWASP A09:2021) from
 Phase 2b §11: for failed logins, access-control denials, admin/privileged
 actions and high-value transactions, state whether the code logs them
@@ -244,11 +250,41 @@ README exactly — same IDs, same count). Valid JSON, UTF-8, no comments:
     "A01": {"status": "FINDINGS", "refs": ["VULN-001"]},
     "A06": {"status": "OUT-OF-SCOPE", "refs": [], "note": "no SCA run"}
   },
+  "conditional_safe": [
+    {"input": "#4 q (query)", "sink": "src/Web/Views/Search/Index.cshtml:12", "defense": "HtmlSanitizer.Sanitize", "component": "HtmlSanitizer@4.0.217", "sca": "unverified"}
+  ],
   "components": [
     {"name": "jquery", "version": "1.12.4", "location": "src/Web/wwwroot/lib/jquery/jquery.min.js", "advisories": [], "sca_checked": false}
   ]
 }
 ```
+
+**Consistency check (MANDATORY, after writing both files).** Recompute the
+severity breakdown from `findings.json` and compare it with the README's
+**Findings Summary** header, the summary table, and every per-finding
+**Severity** row. Run (python3 is normally present; otherwise count by hand):
+
+```bash
+python3 - "${CODESCAN_DIR}" <<'PY'
+import json, re, sys, collections, pathlib
+d = pathlib.Path(sys.argv[1])
+f = json.loads((d / "findings.json").read_text())["findings"]
+c = collections.Counter(x["severity"] for x in f)
+want = ", ".join(f"{c.get(s, 0)} {s}" for s in ["High+", "High", "Medium", "Low", "Informational"])
+readme = (d / "README.md").read_text()
+m = re.search(r"\*\*Findings Summary\*\*:\s*(.+)", readme)
+ids_readme = sorted(set(re.findall(r"^\|\s*(VULN-[A-Z0-9-]+)\s*\|", readme, re.M)))
+ids_json = sorted(x["id"] for x in f)
+print("json  :", want)
+print("header:", m.group(1).strip() if m else "MISSING")
+print("ids match:", ids_readme == ids_json, len(ids_json))
+PY
+```
+
+If the header differs from the counts derived from `findings.json`, or the
+ID sets differ, fix the README (header, summary table, per-finding rows) —
+`findings.json` and the Phase 2b verification table are the source of
+truth for severity. Do not finish the scan with a mismatch.
 
 Rules: `file` is repository-relative with forward slashes; `line` is the
 primary sink line (integer); `severity` is one of

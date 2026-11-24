@@ -577,8 +577,14 @@ Principle #5) but it still ships, so record **what** ships. Glob for:
   `libman.json`, `bower.json`, and `*.min.js` files whose name or first-line
   banner carries a version (`jquery-1.12.4.min.js`, `/*! jQuery v3.4.1 */`).
 
-Record a table: component, version, where it is declared/vendored, and whether
-first-party code calls it with request data (cite `file:line`). Do **not**
+Record a table: component, version, where it is declared/vendored, whether
+it is **security-critical** (it performs encoding/sanitization, XML/JSON/
+binary parsing or deserialization, templating, authentication, session or
+crypto for the app), and whether first-party code calls it with request data
+(cite `file:line`). Also record the target runtime/framework version and
+whether it is still supported by its vendor (e.g. an end-of-life .NET, Java,
+Node or Python runtime no longer receives security fixes). Phase 2 SAFE
+verdicts that rely on a security-critical component cite this row. Do **not**
 recall CVEs from memory — version → vulnerability mapping is the job of the
 deterministic SCA layer (`static-scan`: osv-scanner, npm/pip audit,
 dotnet-audit, retire.js). If `${CODESCAN_DIR}/static_findings.json` exists,

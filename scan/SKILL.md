@@ -338,8 +338,10 @@ variant. See "Build-Time Code Swapping" in Phase 1 for how to detect this.
 
    Save all artifacts to `${CODESCAN_DIR}/`, generate the README, then write
    `${CODESCAN_DIR}/findings.json` (machine-readable mirror — format in
-   phase4_report.md). Verify both files exist and that the number of entries
-   in `findings.json` equals the number of VULN rows in the README summary.
+   phase4_report.md). Then run the consistency check from phase4_report.md:
+   the VULN ID sets and the severity breakdown in the README header must match
+   `findings.json` exactly. Fix the README and re-run the check until it
+   passes.
 
 ### What the report contains
 

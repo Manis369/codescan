@@ -70,13 +70,24 @@ These instructions apply to ALL class-group trace agents (INJ, NAV, LOG). Read y
      input. One encoded rendering does not make a second raw rendering
      (`Html.Raw`, `th:utext`, `innerHTML`, `Response.Write`, a JSON-to-HTML
      client render, an error page) safe.
+   - **Third-party defenses need component evidence.** If SAFE rests on a
+     library you did not write (HTML encoder/sanitizer, XML parser,
+     deserializer, template engine, JWT/crypto library, ORM raw-query helper),
+     record its package name and resolved version (from the build manifest,
+     lockfile or vendored file — Phase 1 Step 5) and its SCA status from
+     `${CODESCAN_DIR}/static_findings.json` if present. A defense provided by a
+     component with a known advisory for this attack class is not a defense →
+     CANDIDATE. If no SCA data exists, the verdict is `SAFE-CONDITIONAL
+     (component@version unverified)`, never plain SAFE. Built-in runtime
+     encoders count as components of the runtime: note the target framework
+     version and whether it is still supported.
    - **The defense must cover the attack class, not a neighbouring one.**
      "Type-locked deserializer" closes attacker-chosen-type gadgets; it does
      NOT close trusting the deserialized *values* (role, price, owner id) — see
      `phase2_class_log.md` "Trusting client-supplied state".
    - Record SAFE as `SAFE (#N, defense: <API/helper>, proof: file:line,
-     context: <sink context>)`. Phase 2b re-audits SAFE verdicts on high-risk
-     sinks.
+     context: <sink context>[, component: name@version, sca: clean|advisory|unverified])`.
+     Phase 2b re-audits SAFE verdicts on high-risk sinks.
 5. Move to the next input.
 
 **Absent-input analysis (MANDATORY after completing the inventory):**
