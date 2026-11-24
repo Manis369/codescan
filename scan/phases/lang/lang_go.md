@@ -51,6 +51,12 @@ func that checks `token.Method` and returns the real key
   `http.Server` without timeouts (Slowloris), unbounded `io.ReadAll(r.Body)`
   without `http.MaxBytesReader`, `regexp` is RE2 (no ReDoS).
 
+### Absent controls & client-held state
+Login/OTP handlers without `golang.org/x/time/rate`, `tollbooth`,
+`httprate` or a lockout counter → CWE-307 candidate. Cookies decoded without
+`securecookie`/HMAC, `jwt.ParseUnverified`, or `gob`/`json` bodies whose
+role/price/user fields are trusted → candidate.
+
 ## 6. Defaults / FP traps
 `html/template` contextually escapes; `database/sql` placeholders are
 parameterized; `encoding/json` cannot instantiate arbitrary types;

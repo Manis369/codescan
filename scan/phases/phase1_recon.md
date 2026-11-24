@@ -564,6 +564,29 @@ Check for this pattern:
 `build/service.js:218` has a dangerous sink, you MUST read `prod-impl/service.js:218` — the
 build output may be stale or overwritten by a mock variant during test runs.
 
+### Step 5: Third-Party Component Inventory
+
+Vendored and third-party code is excluded from taint tracing (Operating
+Principle #5) but it still ships, so record **what** ships. Glob for:
+- Build manifests and lockfiles: `*.csproj` `<PackageReference>`,
+  `packages.config`, `Directory.Packages.props`, `pom.xml`, `build.gradle*`,
+  `gradle/libs.versions.toml`, `package.json` + lockfiles, `requirements*.txt`,
+  `poetry.lock`, `go.mod`.
+- Vendored client-side libraries: `**/wwwroot/lib/**`, `**/static/**/vendor/**`,
+  `**/public/**/lib/**`, `**/webjars/**`, `**/assets/**/vendor/**`,
+  `libman.json`, `bower.json`, and `*.min.js` files whose name or first-line
+  banner carries a version (`jquery-1.12.4.min.js`, `/*! jQuery v3.4.1 */`).
+
+Record a table: component, version, where it is declared/vendored, and whether
+first-party code calls it with request data (cite `file:line`). Do **not**
+recall CVEs from memory — version → vulnerability mapping is the job of the
+deterministic SCA layer (`static-scan`: osv-scanner, npm/pip audit,
+dotnet-audit, retire.js). If `${CODESCAN_DIR}/static_findings.json` exists,
+read it and attach its advisories to the matching rows. A component flagged by
+SCA whose vulnerable API is reached with attacker-controlled input from
+first-party code becomes a candidate in Phase 2 (cite the call site);
+otherwise it goes to the report's component section.
+
 ### Recon Output
 
 Produce a compact Attack Surface Report (not the raw tool output):
@@ -599,3 +622,7 @@ confirming every entry point shares the three fields.
 #### Subgraph Partitions
 (table from Step 1d — partition ID, inputs, entry points, app-specific files,
 shared nodes used, language packs, any markers: DEPTH-SPLIT, SEQUENTIAL-FALLBACK)
+
+#### Third-Party Components
+(table from Step 5 — component, version, location, first-party call sites with
+request data, SCA advisories if `static_findings.json` was available)

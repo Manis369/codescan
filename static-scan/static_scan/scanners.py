@@ -20,8 +20,11 @@ Language coverage:
   * dependency audit -- pip-audit (Python), npm audit (Node), osv-scanner
                   (Maven/Gradle, NuGet lockfiles, Go, Cargo, Composer, ... --
                   parses manifests/lockfiles without executing build logic),
-                  and dotnet-audit (`dotnet list package --vulnerable`, opt-in
-                  because it runs an MSBuild restore of the target).
+                  dotnet-audit (`dotnet list package --vulnerable`, opt-in
+                  because it runs an MSBuild restore of the target), and
+                  retire.js for client-side libraries vendored into web apps
+                  (wwwroot/lib, static/vendor, webjars, *.min.js) that no
+                  package manifest declares.
 
 Every tool is optional and fails soft: a missing binary, a timeout, or
 unparseable output is recorded in ``tools_skipped`` with a reason -- it never
@@ -351,7 +354,7 @@ def run_dependency_audit(repo_path: str, timeout: int = 180) -> tuple[list[dict[
     findings: list[dict[str, Any]] = []
     skips: list[dict[str, str]] = []
 
-    for runner in (_run_osv_scanner, _run_dotnet_audit):
+    for runner in (_run_osv_scanner, _run_dotnet_audit, _run_retire):
         sub_findings, sub_skip = runner(repo_path, timeout)
         findings.extend(sub_findings)
         if sub_skip:
@@ -709,4 +712,102 @@ def _run_dotnet_audit(repo_path: str, timeout: int) -> tuple[list[dict[str, Any]
                                     "evidence": f"{pid}@{ver} ({fw.get('framework', '')})",
                                 }
                             )
+    return findings, None
+
+
+
+# ---------------------------------------------------------------------------
+# retire.js: known-vulnerable client-side libraries copied into the repo
+# (ASP.NET wwwroot/lib, Spring static/, Django static/vendor, ...). These are
+# invisible to manifest-based SCA because no package manager declares them.
+# ---------------------------------------------------------------------------
+
+VENDOR_DIR_NAMES = frozenset({"lib", "libs", "vendor", "vendors", "webjars", "third-party", "thirdparty", "plugins"})
+RETIRE_SEVERITY = {"critical": "CRITICAL", "high": "HIGH", "medium": "MEDIUM", "low": "LOW", "none": "LOW"}
+
+
+def vendored_js_files(repo_path: str) -> list[str]:
+    """Repository-relative paths of JS files that look vendored (minified, or
+    under a lib/vendor-style directory). node_modules is skipped by _walk_files."""
+    hits: list[str] = []
+    # Own walk: vendored libraries commonly sit under `dist/` (e.g. LibMan's
+    # wwwroot/lib/jquery/dist/jquery.min.js), which _walk_files skips.
+    skip = {".git", "node_modules", "bin", "obj", "target", ".venv", "venv", "__pycache__", ".gradle", ".idea", ".vs", "coverage"}
+    walked = []
+    for dirpath, dirnames, filenames in os.walk(repo_path):
+        dirnames[:] = [d for d in dirnames if d not in skip]
+        walked.extend((dirpath, n) for n in filenames)
+        if len(walked) > 200_000:
+            break
+    for dirpath, name in walked:
+        if not name.lower().endswith(".js"):
+            continue
+        rel = os.path.relpath(os.path.join(dirpath, name), repo_path)
+        parts = {p.lower() for p in rel.replace("\\", "/").split("/")[:-1]}
+        if name.lower().endswith(".min.js") or parts & VENDOR_DIR_NAMES:
+            hits.append(rel)
+    return sorted(hits)
+
+
+def _retire_items(data: Any) -> list[dict[str, Any]]:
+    # retire.js >= 4 wraps results as {"data": [...]}; older versions emit the list.
+    if isinstance(data, dict):
+        data = data.get("data", [])
+    return data if isinstance(data, list) else []
+
+
+def _run_retire(repo_path: str, timeout: int) -> tuple[list[dict[str, Any]], dict[str, str] | None]:
+    vendored = vendored_js_files(repo_path)
+    if not vendored:
+        return [], None  # nothing vendored -- not a skip
+    if not _tool_available("retire"):
+        return [], {
+            "tool": "retire",
+            "reason": "retire.js not found on PATH (npm install -g retire) -- "
+            f"{len(vendored)} vendored JS file(s) not checked, e.g. {vendored[0]}",
+        }
+    cmd = ["retire", "--path", repo_path, "--outputformat", "json", "--ignore", "node_modules", "--exitwith", "0"]
+    try:
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return [], {"tool": "retire", "reason": f"timed out after {timeout}s"}
+    except Exception as exc:  # noqa: BLE001
+        return [], {"tool": "retire", "reason": f"failed to run: {exc}"}
+    raw = (result.stdout or "").strip() or (result.stderr or "").strip()
+    start = min([i for i in (raw.find("{"), raw.find("[")) if i != -1], default=-1)
+    if start == -1:
+        return [], {"tool": "retire", "reason": f"no JSON output (exit {result.returncode})"}
+    try:
+        data = json.loads(raw[start:])
+    except json.JSONDecodeError:
+        return [], {"tool": "retire", "reason": "produced non-JSON output"}
+
+    findings: list[dict[str, Any]] = []
+    for item in _retire_items(data):
+        file_path = item.get("file", "") or ""
+        rel = os.path.relpath(file_path, repo_path) if os.path.isabs(file_path) else file_path
+        for res in item.get("results", []) or []:
+            comp, ver = res.get("component"), res.get("version")
+            for vuln in res.get("vulnerabilities", []) or []:
+                ids = vuln.get("identifiers") or {}
+                cves = ids.get("CVE") or []
+                summary = ids.get("summary") or ""
+                ident = cves[0] if cves else (ids.get("githubID") or ids.get("issue") or summary[:40] or "advisory")
+                findings.append(
+                    {
+                        "id": _finding_id("retire", rel, None, f"{comp}@{ver}:{ident}"),
+                        "source": "static-scan",
+                        "tool": "retire",
+                        "title": f"Vulnerable client library: {comp} {ver} ({ident})",
+                        "description": (summary or "Known vulnerability in this library version.")[:600],
+                        "severity": RETIRE_SEVERITY.get(str(vuln.get("severity", "")).lower(), "MEDIUM"),
+                        "confidence": 0.8,
+                        "cwe": None,
+                        "owasp_category": "A06:2021-Vulnerable and Outdated Components",
+                        "file_path": rel.replace("\\", "/") or "(vendored js)",
+                        "line_start": None,
+                        "line_end": None,
+                        "evidence": f"{comp}@{ver}",
+                    }
+                )
     return findings, None

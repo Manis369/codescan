@@ -146,6 +146,17 @@ Adapt the specific API names to the detected language/framework.
   "secondary to," or omit it because of co-located IDOR/CWE-639 findings at the
   same endpoint. Emit it as a full CANDIDATE entry with gate analysis.
 - Broken session management
+- **Missing brute-force / credential-stuffing resistance** (CWE-307): every
+  endpoint the application itself uses to verify a secret (login, OTP/MFA
+  verify, password reset token, API key exchange) needs rate limiting,
+  account lockout or progressive back-off bound to an identifier the
+  attacker cannot rotate. Absence in the audited code → CANDIDATE (the
+  "only count defenses visible in the codebase" rule applies — do not assume
+  a gateway does it). Not applicable when authentication is fully delegated to
+  an external identity provider (cite the integration).
+- **Client-controlled authorization** (CWE-639/CWE-284/CWE-290): role,
+  permission or user identity taken from a cookie, header, hidden field,
+  request body or unverified token instead of the authenticated principal.
 - Insecure password handling (plain text, weak hashing, no salting)
 - JWT issues (none algorithm, weak secret, no expiry)
 - **IDOR (Insecure Direct Object Reference)**: Apply the Resource ID Gate above.

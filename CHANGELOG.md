@@ -1,5 +1,32 @@
 # Changelog
 
+## v5.1 — false-negative controls (generalized from benchmark misses)
+
+- **SAFE evidence standard** (`phase2_shared.md`): a SAFE verdict must cite
+  the implementation of the defense (helper bodies are read, not trusted by
+  name), cover every output/consumer path, and match the attack class.
+- **Phase 2b §10 SAFE-verdict audit**: every SAFE disposition on injection,
+  XSS, XML/deserialization, auth and path/URL sinks is re-verified
+  independently; weak ones are reopened as candidates.
+- **Phase 2b §11 absent-control checks** and sink-driven audits #7/#8:
+  brute-force/credential-stuffing resistance on every credential-verifying
+  endpoint (CWE-307); client-held state trusted without integrity
+  protection (CWE-642/565/502), including "type-locked" deserializers whose
+  values are trusted.
+- **Severity floors**: unauthenticated → admin is High+; client-controlled
+  authorization and credential/card exposure are at least High.
+- **Phase 1 Step 5 component inventory** (incl. vendored client libraries) and
+  report sections: third-party components, security logging & monitoring,
+  OWASP Top 10 (2021) coverage matrix (`owasp_2021_coverage`, `components`
+  in `findings.json`).
+- **Toolchain boundary**: `/scan` restores project dependencies only with
+  toolchains already installed; it never installs SDKs/JDKs or edits shell
+  profiles — it asks the user instead.
+- Language packs: "absent controls & client-held state" guidance for .NET,
+  Java, JS/TS, Python, Go.
+- `static-scan`: **retire.js** for vendored client-side libraries.
+- `docs/METRICS.md`: tuning protocol to avoid overfitting (dev/holdout split).
+
 ## v5 — CodeScan: rename, multi-language generalization, metrics
 
 ### Renamed

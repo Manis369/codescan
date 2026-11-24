@@ -62,6 +62,14 @@ input), `**/.venv/**`, `**/venv/**`, `**/site-packages/**`, `**/__pycache__/**`,
   (use `secrets`), `verify=False` in requests, `ssl._create_unverified_context`;
   `re` with catastrophic patterns on input; `DEBUG=True` in production settings.
 
+### Absent controls & client-held state
+Login/OTP views without `django-axes`/`django-ratelimit`/Flask-Limiter/
+slowapi or a lockout counter → CWE-307 candidate. Signed cookies
+(`django.core.signing`, `itsdangerous`) protect client state; plain cookies,
+hidden fields, `pickle`/`jsonpickle`/`yaml` round-trips or unverified JWTs
+driving role/price/user decisions → candidate. Vendored JS under
+`static/**/vendor` → Phase 1 Step 5.
+
 ## 6. Defaults / FP traps
 Django templates & Jinja2 in Flask autoescape HTML; Django ORM/QuerySet API
 and SQLAlchemy bound params are parameterized; Django `CsrfViewMiddleware` is

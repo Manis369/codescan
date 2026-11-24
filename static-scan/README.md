@@ -59,6 +59,7 @@ error):
 | [pip-audit](https://pypi.org/project/pip-audit/) | `pip install pip-audit` | CVE findings for `requirements*.txt`, only attempted if that file exists |
 | `npm` (for `npm audit`) | usually already present with Node.js | CVE findings for `package-lock.json`, only attempted if that file exists |
 | [osv-scanner](https://google.github.io/osv-scanner/) | see osv-scanner install docs (single binary) | CVE findings for `pom.xml`, Gradle lockfiles, NuGet `packages.lock.json`/`packages.config`, `go.mod`, `Cargo.lock`, `composer.lock`, Poetry/Pipenv/pnpm/yarn lockfiles — parses files, executes nothing |
+| [retire.js](https://retirejs.github.io/retire.js/) | `npm install -g retire` | Known-vulnerable client-side libraries copied into the repo (`wwwroot/lib`, `static/vendor`, webjars, `*.min.js`) that no manifest declares |
 | `dotnet` SDK 7.0.200+ (for `dotnet-audit`) | .NET SDK | NuGet advisories incl. transitive packages. **Opt-in** with `STATIC_SCAN_ALLOW_BUILD_TOOLS=1`, because it restores the project (runs its MSBuild logic) — trusted code only |
 
 Semgrep rulesets: by default `auto` plus `p/csharp`, `p/java`,

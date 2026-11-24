@@ -98,6 +98,38 @@ systematically review these sources — not just findings that failed exploit te
 
 Each entry: location, risk, what prevents current exploitation, why it should be fixed.
 
+**Include a "Third-party components" section** from the Phase 1 Step 5 table:
+components with SCA advisories (from `static_findings.json`) first, then
+components that look outdated but were not checked by an SCA tool (say
+"version not verified against an advisory database — run static-scan"). Never
+attach a CVE id that did not come from a tool or a cited advisory.
+
+**Include a "Security logging & monitoring" section** (OWASP A09:2021) from
+Phase 2b §11: for failed logins, access-control denials, admin/privileged
+actions and high-value transactions, state whether the code logs them
+(`file:line`) or not. Also list sensitive data written to logs. These are
+observations, not VULN entries, unless an attacker can exploit them.
+
+**Include an OWASP Top 10 (2021) coverage matrix.** One row per category,
+each with exactly one status:
+
+| Category | Status | Evidence |
+|---|---|---|
+| A01 Broken Access Control | `FINDINGS` VULN-… / `CHECKED-CLEAN` / `NOT-APPLICABLE` / `OUT-OF-SCOPE` | IDs, or the `file:line` / audit step that shows it was examined |
+| A02 Cryptographic Failures | … | … |
+| A03 Injection (incl. XSS) | … | … |
+| A04 Insecure Design | … | … |
+| A05 Security Misconfiguration | … | … |
+| A06 Vulnerable and Outdated Components | … | `static_findings.json` advisories, or `OUT-OF-SCOPE — no SCA run` |
+| A07 Identification and Authentication Failures | … | incl. brute-force audit (Phase 2b §11) |
+| A08 Software and Data Integrity Failures | … | incl. deserialization and client-held state |
+| A09 Security Logging and Monitoring Failures | … | the logging section above |
+| A10 Server-Side Request Forgery | … | … |
+
+`CHECKED-CLEAN` requires evidence (a SAFE-audit row from Phase 2b §10 or an
+audit step); a category with no evidence either way is `OUT-OF-SCOPE` with
+the reason. This makes coverage gaps visible instead of silent.
+
 **Include the sweep verification table.** After the code smells section, include
 the final Phase 3d sweep table showing each root cause, the grep pattern used,
 instances found/fixed/remaining. This demonstrates completeness — every root cause
@@ -207,6 +239,13 @@ README exactly — same IDs, same count). Valid JSON, UTF-8, no comments:
   ],
   "code_smells": [
     {"file": "src/Orders.Api/Program.cs", "line": 18, "pattern": "UseDeveloperExceptionPage outside IsDevelopment guard", "cwe": "CWE-209"}
+  ],
+  "owasp_2021_coverage": {
+    "A01": {"status": "FINDINGS", "refs": ["VULN-001"]},
+    "A06": {"status": "OUT-OF-SCOPE", "refs": [], "note": "no SCA run"}
+  },
+  "components": [
+    {"name": "jquery", "version": "1.12.4", "location": "src/Web/wwwroot/lib/jquery/jquery.min.js", "advisories": [], "sca_checked": false}
   ]
 }
 ```

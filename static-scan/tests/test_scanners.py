@@ -518,3 +518,35 @@ def test_dotnet_audit_parses_results(tmp_path, monkeypatch):
     assert skip is None and len(findings) == 1
     assert findings[0]["severity"] == "HIGH"
     assert findings[0]["file_path"].replace("\\", "/") == "src/Api/Api.csproj"
+
+
+def test_vendored_js_detection(tmp_path):
+    _touch(tmp_path, "src/Web/wwwroot/lib/jquery/dist/jquery.js")
+    _touch(tmp_path, "src/Web/wwwroot/js/site.js")                 # first-party: ignored
+    _touch(tmp_path, "src/main/resources/static/js/bootstrap.min.js")
+    _touch(tmp_path, "web/node_modules/x/index.min.js")            # node_modules skipped
+    hits = [h.replace("\\", "/") for h in scanners.vendored_js_files(str(tmp_path))]
+    assert hits == ["src/Web/wwwroot/lib/jquery/dist/jquery.js", "src/main/resources/static/js/bootstrap.min.js"]
+
+
+def test_retire_missing_tool_is_a_skip(tmp_path, monkeypatch):
+    _touch(tmp_path, "wwwroot/lib/jquery.min.js")
+    monkeypatch.setattr(scanners, "_tool_available", lambda name: False)
+    findings, skip = scanners._run_retire(str(tmp_path), 10)
+    assert findings == [] and skip["tool"] == "retire"
+
+
+def test_retire_parses_v4_output(tmp_path, monkeypatch):
+    _touch(tmp_path, "wwwroot/lib/jquery/jquery.min.js")
+    monkeypatch.setattr(scanners, "_tool_available", lambda name: True)
+    out = {"version": "5.0.0", "data": [{
+        "file": str(tmp_path / "wwwroot/lib/jquery/jquery.min.js"),
+        "results": [{"component": "jquery", "version": "1.12.4", "vulnerabilities": [
+            {"severity": "medium", "identifiers": {"CVE": ["CVE-2020-11022"], "summary": "Regex in jQuery.htmlPrefilter may lead to XSS"}}]}]}]}
+    completed = subprocess.CompletedProcess(args=[], returncode=0, stdout=json.dumps(out), stderr="")
+    monkeypatch.setattr(scanners.subprocess, "run", lambda *a, **k: completed)
+    findings, skip = scanners._run_retire(str(tmp_path), 10)
+    assert skip is None and len(findings) == 1
+    f = findings[0]
+    assert f["tool"] == "retire" and f["severity"] == "MEDIUM" and "CVE-2020-11022" in f["title"]
+    assert f["file_path"] == "wwwroot/lib/jquery/jquery.min.js"

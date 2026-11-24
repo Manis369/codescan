@@ -227,6 +227,20 @@ Perform these audits:
    rotated to reset it. If rotatable (HTTP session without prior auth, ephemeral
    cookie) → CANDIDATE (CWE-307).
 
+7. AUTHENTICATION-HARDENING AUDIT (absent controls): List every endpoint that
+   verifies a password, OTP, reset token or API key (grep the stack's login /
+   sign-in / authenticate / verify patterns from the language packs). For each,
+   cite the brute-force control (rate limiter, lockout, back-off, CAPTCHA) or
+   record that none exists in the audited code → CANDIDATE (CWE-307). Skip
+   endpoints whose credential check is delegated to an external IdP (cite it).
+
+8. CLIENT-HELD STATE AUDIT: Grep for values the server writes to the client
+   and reads back (cookies, hidden inputs, ViewState, serialized XML/JSON
+   blobs, custom tokens) and for deserialization of request data. For each
+   value that drives a security decision (role, user id, price, approval),
+   cite the integrity check verified on read (signature/HMAC/Data Protection/
+   server-side lookup) or → CANDIDATE (CWE-642/CWE-565/CWE-502).
+
 For each finding, return the candidate format used by trace agents (but do
 NOT assign VULN-NNN IDs). Include gate results where applicable.
 ```

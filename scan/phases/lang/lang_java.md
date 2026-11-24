@@ -218,6 +218,30 @@ attacker-controlled. `request.getRequestURL()`/`Host` header used for links
   `include-message=always`, actuator `env`/`configprops` exposed,
   `e.printStackTrace()` to response writer.
 
+### Absent controls & client-held state (Phase 2b §10–§11)
+- **Brute force / credential stuffing (CWE-307):** Spring Security has no
+  lockout or rate limiting by default. For every authentication path
+  (`AuthenticationManager.authenticate`, custom `/login`/`/auth` controllers,
+  OTP/reset endpoints) look for a lockout (`UserDetails.isAccountNonLocked`
+  backed by a failure counter, `AuthenticationFailureBadCredentialsEvent`
+  listener), Bucket4j / Resilience4j `RateLimiter`, or a filter keyed by
+  account+IP. Absence in the audited code → candidate.
+- **Client-held state:** cookies (`@CookieValue`), hidden form fields bound
+  to `@ModelAttribute`, `ObjectInputStream`/`XMLDecoder`/JAXB/Jackson
+  deserialization of request data, JWTs parsed without verification
+  (`parseClaimsJwt`, `JWT.decode`) — if a read-back value (role, userId,
+  price, approval) drives a decision without a verified signature/HMAC or a
+  server-side lookup, it is attacker-controlled.
+- **Output paths:** every template that renders the value — `th:utext`,
+  `[(${...})]`, JSP `${...}` without `<c:out>`, FreeMarker `?no_esc`,
+  `@ResponseBody` HTML strings — and project helpers that build HTML (read
+  their bodies).
+- **Components:** `pom.xml`/Gradle versions, `src/main/resources/static/**`
+  and `webjars` → Phase 1 Step 5 inventory (SCA: osv-scanner / OWASP
+  Dependency-Check; retire.js for client libraries).
+- **Security logging:** SLF4J calls (or their absence) in authentication
+  failure handlers, `AccessDeniedHandler`, admin endpoints and payment flows.
+
 ## 6. Framework defaults & false-positive traps (verify, then credit)
 
 - `PreparedStatement` with `?` placeholders, JPA named/positional parameters

@@ -122,7 +122,29 @@ Report the lower bound (strict precision) when you have not adjudicated
 everything, always give the corpus size, and never compare numbers measured
 on different corpora or model versions.
 
-## 4. Pitfalls
+## 4. Improving the scanner without overfitting
+
+Every miss on a benchmark repo is a symptom of a *class* of weakness. Fix the
+class, then prove the fix generalizes:
+
+1. **Classify the miss**, never the repo. Examples: "a SAFE verdict trusted a
+   helper's name" (→ SAFE evidence standard, Phase 2b §10), "a missing
+   control was never looked for" (→ absent-control checks, §11), "a
+   vulnerability class was scoped too narrowly" (→ class definition, e.g.
+   trusting client-held state), "out of scope for code tracing" (→
+   deterministic layer, e.g. retire.js / osv-scanner).
+2. **Write the rule in stack-neutral terms** in the phase files, and the
+   stack-specific API names in the language packs. No repository, product,
+   class or method names from the benchmark target.
+3. **Keep a held-out set.** Split the corpus into a *dev* set (repos you look
+   at while tuning) and a *holdout* set (repos you never inspect). Report
+   holdout numbers; a change that only moves dev numbers is overfitting.
+4. **Check precision, not just recall.** New "absent control" and SAFE-audit
+   rules raise recall; confirm the FDR/FPR on decoys did not rise with it.
+5. **Compare ≥ 3 runs per side** (see Stability) — single runs differ by
+   chance.
+
+## 5. Pitfalls
 
 - **Training-data contamination:** public vulnerable apps (WebGoat, Juice
   Shop, OWASP Benchmark) may be memorized; weight internal corpora higher.

@@ -53,6 +53,7 @@ the LLM report**, so every consumer can tell provenance apart.
 | Gitleaks | all | secrets |
 | pip-audit / npm audit | Python / Node | npm runs on an isolated copy with operator-pinned registry (a repo `.npmrc` cannot redirect it) |
 | osv-scanner | Maven, Gradle, NuGet (`packages.lock.json`), Go, Cargo, Composer, Python/Node lockfiles | parses manifests — no build logic executed |
+| retire.js | vendored client-side JS (`wwwroot/lib`, `static/vendor`, `*.min.js`) | catches jQuery/Bootstrap/etc. copies no manifest declares |
 | dotnet-audit | .NET (`dotnet list package --vulnerable --include-transitive`) | **opt-in** (`STATIC_SCAN_ALLOW_BUILD_TOOLS=1`): requires a restore, which executes the repo's MSBuild logic |
 
 Every tool is optional and fails soft: a missing binary, a timeout, or

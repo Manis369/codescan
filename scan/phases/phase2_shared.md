@@ -57,6 +57,26 @@ These instructions apply to ALL class-group trace agents (INJ, NAV, LOG). Read y
    - URL encoder on SQL/command sink → NO
    - Format validator (regex, schema) on injection sink → NO (validates shape, not content)
    If mismatch → CANDIDATE, not SAFE.
+   **SAFE evidence standard (false-negative control).** A SAFE verdict is a
+   claim and needs the same evidence as a finding:
+   - **A helper's name is not evidence.** If SAFE rests on a project-defined
+     function (`Sanitize()`, `CleanInput()`, `RenderSafe()`, `SafeXml()`,
+     `validate*()`, a base class, a filter), READ ITS BODY and cite the
+     `file:line` where the dangerous characters/types are actually neutralized
+     for THIS sink's context (HTML body vs attribute vs JS vs URL; SQL value vs
+     identifier; XML text vs XPath expression). If you did not read it, the
+     verdict is CANDIDATE.
+   - **Every path, not one path.** Check every consumer/view/output path of the
+     input. One encoded rendering does not make a second raw rendering
+     (`Html.Raw`, `th:utext`, `innerHTML`, `Response.Write`, a JSON-to-HTML
+     client render, an error page) safe.
+   - **The defense must cover the attack class, not a neighbouring one.**
+     "Type-locked deserializer" closes attacker-chosen-type gadgets; it does
+     NOT close trusting the deserialized *values* (role, price, owner id) — see
+     `phase2_class_log.md` "Trusting client-supplied state".
+   - Record SAFE as `SAFE (#N, defense: <API/helper>, proof: file:line,
+     context: <sink context>)`. Phase 2b re-audits SAFE verdicts on high-risk
+     sinks.
 5. Move to the next input.
 
 **Absent-input analysis (MANDATORY after completing the inventory):**
@@ -349,6 +369,13 @@ only, not dismissal.
 
 **Minimum severity floors** (cannot be downgraded below these regardless of
 adjustment factors or speculated impact limitations):
+- Unauthenticated (or any self-registered) user → administrative privileges
+  or another user's identity: **High+**.
+- Authorization decided by a client-controlled value (role/isAdmin/userId in a
+  cookie, header, hidden field, request body, or unsigned token) that the
+  server trusts without verification: **High**.
+- Any credential, card number/CVV, or secret readable by an attacker who
+  should not have it: **High**.
 Your class-specific file may define additional severity floors. Apply those
 in addition to the universal rule below.
 

@@ -31,6 +31,7 @@ from typing import Any
 from static_scan.scanners import (
     detect_languages,
     dotnet_entry_points,
+    vendored_js_files,
     osv_manifests,
     run_bandit,
     run_dependency_audit,
@@ -97,6 +98,8 @@ def run_all(
             tools_run.append("osv-scanner")
         if "dotnet-audit" not in skipped_names and dotnet_entry_points(repo_path):
             tools_run.append("dotnet-audit")
+        if "retire" not in skipped_names and vendored_js_files(repo_path):
+            tools_run.append("retire")
 
     return {
         "schema_version": "1",

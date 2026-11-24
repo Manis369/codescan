@@ -68,8 +68,22 @@ Restoring/building evaluates repository build logic (MSBuild targets, Maven
 plugins, Gradle scripts, npm lifecycle scripts, `setup.py`). That is why this
 mode is for trusted code only.
 
+**Toolchain boundary.** Only restore the *project's* dependencies with a
+toolchain that is already installed. If the toolchain itself is missing
+(`dotnet`, `java`/`javac`, `mvn`, `node`, `go`, a required runtime version),
+do NOT install it — no `apt`/`yum`/`conda`/`brew`/`sdkman`/`choco`/`curl | bash`
+installers — and do NOT edit shell profiles (`~/.bashrc`, `~/.profile`,
+`~/.zshrc`), global configs, or shared environments. Tell the user exactly
+what is missing and the command they could run themselves, then STOP.
+
 If it fails or the sandbox blocks it, give the user the exact command and STOP. Do NOT
 proceed to Phase 1 until deps are installed or the user says "skip it."
+
+**Optional deterministic pre-scan.** If `${CODESCAN_DIR}/static_findings.json`
+already exists (written by `codescan-agent` or by running
+`python -m static_scan.run --repo-path . --out ${CODESCAN_DIR}/static_findings.json`),
+Phase 1 Step 5 uses it for the component inventory and the report's A06
+coverage row. Do not install static-scan yourself.
 
 ---
 
@@ -111,7 +125,8 @@ exploitable vulnerabilities.
      configuration that is code-adjacent: `web.config`, non-Development
      `appsettings*.json`, `application*.properties|yml`, `web.xml`,
      `settings.py`, Spring Security / ASP.NET Core auth registration.
-   - **Vendored/third-party code**: `**/vendor/**`, `**/node_modules/**`,
+   - **Vendored/third-party code** (excluded from taint tracing, but still
+     *inventoried* as shipped components — Phase 1 Step 5): `**/vendor/**`, `**/node_modules/**`,
      `**/third_party/**`, `**/third-party/**`, `**/external/**`, `**/deps/**`,
      `**/packages/**` (NuGet), `**/wwwroot/lib/**`
    - **Build output**: `**/bin/**`, `**/obj/**`, `**/target/**`, `**/build/**`,

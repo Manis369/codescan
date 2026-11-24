@@ -223,6 +223,36 @@ Credit **only** code you can cite:
   `ex.ToString()`/stack traces in `ProblemDetails`, `IncludeErrorDetails` in
   gRPC/SignalR (`EnableDetailedErrors = true`).
 
+### Absent controls & client-held state (Phase 2b §10–§11)
+- **Brute force / credential stuffing (CWE-307):** for every action that
+  checks a password, OTP or reset token, look for
+  `SignInManager.PasswordSignInAsync(..., lockoutOnFailure: true)` with
+  `LockoutOptions` enabled, `[EnableRateLimiting]`/`RequireRateLimiting` with
+  `AddRateLimiter` partitioned by user/IP (not by a client-chosen header),
+  or an equivalent counter. Hand-rolled login (`SELECT ... WHERE user=@u AND
+  pass=@p`, `CheckPassword`) almost never has one — absence is a candidate.
+- **Client-held state:** `Request.Cookies[...]`, hidden fields
+  (`[BindProperty]` on values the page emitted), `ViewState`, `TempData` with
+  the cookie provider, `XmlSerializer`/`DataContractSerializer`/
+  `JsonSerializer.Deserialize<T>` of request bodies or cookies — if a
+  deserialized/read-back value (role, IsAdmin, UserId, Price) drives an
+  authorization or business decision without `IDataProtector.Unprotect`,
+  HMAC or a server-side lookup, it is attacker-controlled even though the
+  type is fixed.
+- **Output paths:** for each value rendered in a view, check every view and
+  partial — `@Html.Raw`, `HtmlString`, `@Html.Raw(Json.Serialize(...))`
+  inside `<script>`, `Content(..., "text/html")`, string-built HTML in
+  controllers or helpers. One `@value` rendering being encoded proves nothing
+  about the others. For project helpers that build HTML (`Render*()`,
+  `Format*()`, `*Html*` extension methods), read the body.
+- **Components:** `wwwroot/lib/**` (LibMan `libman.json`, Bower), bundled
+  `*.min.js` in `wwwroot/js`, `PackageReference`/`packages.config` versions
+  → Phase 1 Step 5 inventory (SCA: osv-scanner / `dotnet list package
+  --vulnerable`; retire.js for client libraries).
+- **Security logging:** `ILogger` calls (or their absence) in login failure,
+  `AuthorizationHandler` failure, `[Authorize(Roles="Admin")]` actions and
+  money-moving actions.
+
 ## 6. Framework defaults & false-positive traps (verify, then credit)
 
 - Razor `@value`, Blazor `@value`, tag helpers → HTML-encoded. Not XSS unless

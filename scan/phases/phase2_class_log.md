@@ -50,6 +50,18 @@ file.
   - *TOCTOU across API boundaries*: A validation check on one API call, with the
     validated state consumed by a subsequent API call. Attacker modifies state
     between the two calls.
+- **Trusting client-supplied state (CWE-642 / CWE-565 / CWE-502 family)**:
+  The server serializes an object or value to the client (cookie, hidden form
+  field, ViewState, query string, local storage, an XML/JSON document, an
+  unsigned or unverified token) and later deserializes/reads it back and
+  TRUSTS security-relevant fields — role, isAdmin, user/account id, price,
+  discount, approval state. This is exploitable even when the deserializer is
+  "type-locked" or uses a safe format (XmlSerializer with a fixed type,
+  System.Text.Json, Jackson without default typing, JSON.parse): the attacker
+  simply edits the values. Check for integrity protection that is actually
+  verified on read (HMAC/signature, Data Protection API, server-side session
+  lookup). None → CANDIDATE. Report as "insecure deserialization / trusting
+  client-held state", with the security decision the value drives.
 - **Rate-limit/counter scope bypass**: When a rate limit or attempt counter is
   scoped to an identifier the attacker can rotate (HTTP session, cookie,
   ephemeral token) and the endpoint requires no pre-existing authentication,

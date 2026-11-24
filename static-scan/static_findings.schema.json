@@ -40,7 +40,8 @@
           "pip-audit",
           "npm-audit",
           "osv-scanner",
-          "dotnet-audit"
+          "dotnet-audit",
+          "retire"
         ]
       }
     },
@@ -114,7 +115,8 @@
             "pip-audit",
             "npm-audit",
             "osv-scanner",
-            "dotnet-audit"
+            "dotnet-audit",
+            "retire"
           ]
         },
         "title": {

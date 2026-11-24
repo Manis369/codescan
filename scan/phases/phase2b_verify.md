@@ -253,7 +253,54 @@ Anti-merge rule does NOT apply. Subsumed findings stay in the verdict
 table marked `SUBSUMED-BY: VULN-PLATFORM-*` for Phase 3d / re-scan;
 not surfaced as separate findings. Platform PoC + exploit test stand in.
 
-### Verification Output
+#### 10. SAFE-verdict audit (false-negative control — MANDATORY)
+
+Verification so far tried to *disprove* candidates. Missed vulnerabilities
+come from the opposite error: an input wrongly marked SAFE. After the
+candidate table, build a list of every input whose final disposition is SAFE
+**and** whose path touches a high-risk sink family:
+
+- injection / output encoding (SQL, NoSQL, XPath, LDAP, OS command, template,
+  HTML/JS/URL output — reflected, stored and DOM XSS);
+- XML parsing, deserialization, or any reconstruction of objects/state from
+  client-held data (cookies, hidden fields, ViewState, tokens, XML/JSON bodies);
+- authentication, session and authorization decisions;
+- file paths and outbound URLs.
+
+For each such SAFE verdict, re-verify it from source, independently of the
+original agent's reasoning:
+
+1. **Custom defenses:** if the defense is a project-defined helper or base
+   class, read its body. Does it neutralize the sink's dangerous inputs for
+   the exact output/query context? Name-based or comment-based trust → REOPEN.
+2. **All paths:** grep every other place the same input (or the same model
+   property) is rendered, queried, parsed or trusted. Any raw path → REOPEN.
+3. **Framework defaults:** confirm the default is in effect in this codebase
+   (version, config flags, raw/unsafe API variants) — language pack §6.
+4. **Attack-class coverage:** does the cited defense stop *every* attack in
+   the class (e.g. for deserialization: type control AND trusting the
+   deserialized values; for auth: verification AND brute-force resistance)?
+   Partial coverage → REOPEN for the uncovered attack.
+
+A REOPENED input becomes a candidate and goes through §1–§9 like any other.
+Add the audit to the verification table with verdict `SAFE-CONFIRMED (proof
+file:line)` or `REOPENED → VULN-NNN / ELIMINATED (reason)`. Every SAFE verdict
+on an injection, XSS or deserialization sink must appear in this audit — an
+unaudited SAFE on those families is a verification failure.
+
+#### 11. Absent-control checks (things that are missing, not misused)
+
+Trace agents follow data to sinks, so they rarely report a control that does
+not exist at all. Before closing verification, confirm each of these with
+code evidence (cite where the control is, or record its absence):
+
+| Control | Where to look | If absent |
+|---|---|---|
+| Brute-force / credential-stuffing resistance on every credential-verifying endpoint the app itself implements (login, OTP/MFA verify, password reset, API-key exchange) | rate-limiting middleware/attributes, account lockout, CAPTCHA/back-off, per-account + per-IP counters bound to a non-rotatable identifier | CANDIDATE CWE-307 — Medium by default; High when it protects admin or payment accounts with no MFA. Skip only if authentication is fully delegated to an external IdP (cite the integration). |
+| Authentication on state-changing and data-returning endpoints | see NAV "Missing Auth Assessment" | already covered there — make sure it ran |
+| Security event logging (failed logins, access-control denials, admin actions, high-value transactions) | logger calls in auth/authorization/admin code paths | Record in the report's "Security logging & monitoring" section (not a VULN) |
+
+
 
 **You MUST present this table to the user before proceeding to Phase 3.**
 

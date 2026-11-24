@@ -69,6 +69,13 @@ CASL/ability checks, Nest guards reading the resource.
   `NODE_TLS_REJECT_UNAUTHORIZED=0`, ReDoS regexes on input, unbounded
   `body-parser` limits, tokens in `localStorage`/`sessionStorage`.
 
+### Absent controls & client-held state
+Login/OTP routes without `express-rate-limit`/`rate-limiter-flexible`/
+`@nestjs/throttler` or a lockout counter → CWE-307 candidate. Unsigned
+cookies, `localStorage` values echoed to the server, `jwt.decode` results,
+or hidden fields driving role/price/user decisions → candidate. Vendored
+libraries in `public/**/lib` or bundled `*.min.js` → Phase 1 Step 5.
+
 ## 6. Defaults / FP traps
 React/Vue/Angular/Svelte text interpolation escapes HTML; Angular sanitizes
 `[innerHTML]` unless `bypassSecurityTrust*`; parameterized query APIs
